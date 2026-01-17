@@ -47,6 +47,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private com.cl.service.NotificationService notificationService;
 
 
 
@@ -192,6 +195,17 @@ public class YishengyuyueController {
             list.add(yishengyuyue);
         }
         yishengyuyueService.updateBatchById(list);
+        
+        if ("是".equals(sfsh)) {
+            for (YishengyuyueEntity yuyue : list) {
+                try {
+                    notificationService.sendAllNotifications(yuyue);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        }
+        
         return R.ok();
     }
 
