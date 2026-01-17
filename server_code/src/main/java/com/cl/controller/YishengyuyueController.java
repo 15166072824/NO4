@@ -29,14 +29,13 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.NotificationService;
+import com.cl.service.NotificationService.Channel;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
 import com.cl.utils.MapUtils;
 import com.cl.utils.CommonUtil;
-import com.cl.entity.JiuzhentongzhiEntity;
-import com.cl.service.JiuzhentongzhiService;
-import org.springframework.beans.factory.annotation.Autowired;
 
 /**
  * 医生预约
@@ -50,8 +49,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
     @Autowired
-    private JiuzhentongzhiService jiuzhentongzhiService;
+    private NotificationService notificationService;
 
 
 
@@ -163,10 +163,8 @@ public class YishengyuyueController {
     @SysLog("新增医生预约")
     @RequestMapping("/add")
     public R add(@RequestBody YishengyuyueEntity yishengyuyue, HttpServletRequest request){
-     	//ValidatorUtils.validateEntity(yishengyuyue);
+    	//ValidatorUtils.validateEntity(yishengyuyue);
         yishengyuyueService.insert(yishengyuyue);
-        // 预约成功后发送所有后续提醒
-        sendAllNotifications(yishengyuyue);
         return R.ok();
     }
 
@@ -197,9 +195,10 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
-            // 审核通过后发送所有后续提醒
-            if("是".equals(sfsh)) {
-                sendAllNotifications(yishengyuyue);
+            
+            if("1".equals(sfsh)) {
+                notificationService.createRemindersForAppointment(yishengyuyue);
+                notificationService.sendImmediateNotification(yishengyuyue, "您的预约已通过审核！预约时间：" + yishengyuyue.getYuyueshijian());
             }
         }
         yishengyuyueService.updateBatchById(list);
@@ -208,57 +207,6 @@ public class YishengyuyueController {
 
 
     
-
-    private void sendAllNotifications(YishengyuyueEntity yishengyuyue) {
-        // 检查用户接收渠道状态（假设通过手机和账号判断）
-        if(yishengyuyue.getShouji() != null && yishengyuyue.getShouji().length() >= 11) {
-            // 发送预约成功通知
-            sendNotification(yishengyuyue, "预约成功通知", "您已成功预约医生，请按时就诊");
-            
-            // 发送就诊前提醒（假设就诊时间前一天）
-            sendNotification(yishengyuyue, "就诊前提醒", "您的就诊时间即将到来，请做好准备");
-            
-            // 发送就诊当天提醒
-            sendNotification(yishengyuyue, "就诊当天提醒", "今天是您的就诊日，请准时到达医院");
-        }
-    }
-    
-    private void sendNotification(YishengyuyueEntity yishengyuyue, String type, String content) {
-        JiuzhentongzhiEntity notification = new JiuzhentongzhiEntity();
-        notification.setTongzhibianhao("NTF" + System.currentTimeMillis());
-        notification.setYishengzhanghao(yishengyuyue.getYishengzhanghao());
-        notification.setDianhua(yishengyuyue.getDianhua());
-        notification.setJiuzhenshijian(yishengyuyue.getYuyueshijian());
-        notification.setTongzhishijian(new Date());
-        notification.setZhanghao(yishengyuyue.getZhanghao());
-        notification.setShouji(yishengyuyue.getShouji());
-        notification.setTongzhibeizhu(type + ": " + content);
-        notification.setFazhuangstatus("待发送");
-        notification.setShiyancishu(0);
-        
-        try {
-            jiuzhentongzhiService.insert(notification);
-            // 模拟发送（实际项目中应调用短信/邮件服务）
-            boolean sent = simulateSend(notification);
-            if(sent) {
-                notification.setFazhuangstatus("已发送");
-            } else {
-                notification.setFazhuangstatus("发送失败");
-                notification.setCuowubaocun("模拟发送失败");
-            }
-            jiuzhentongzhiService.updateById(notification);
-        } catch (Exception e) {
-            notification.setFazhuangstatus("发送失败");
-            notification.setCuowubaocun(e.getMessage());
-            jiuzhentongzhiService.updateById(notification);
-            e.printStackTrace();
-        }
-    }
-    
-    private boolean simulateSend(JiuzhentongzhiEntity notification) {
-        // 模拟发送，90%成功率
-        return Math.random() > 0.1;
-    }
 
     /**
      * 删除
