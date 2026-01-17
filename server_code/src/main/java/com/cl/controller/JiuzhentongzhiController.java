@@ -190,6 +190,44 @@ public class JiuzhentongzhiController {
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
     }
+
+    /**
+     * 重新发送通知
+     */
+    @RequestMapping("/retry")
+    @SysLog("重新发送就诊通知")
+    public R retry(@RequestBody Long[] ids){
+        for(Long id : ids) {
+            JiuzhentongzhiEntity notification = jiuzhentongzhiService.selectById(id);
+            if(notification != null && "发送失败".equals(notification.getFazhuangstatus())) {
+                // 重试次数加1
+                notification.setShiyancishu(notification.getShiyancishu() + 1);
+                try {
+                    // 模拟发送（实际项目中应调用短信/邮件服务）
+                    boolean sent = simulateSend(notification);
+                    if(sent) {
+                        notification.setFazhuangstatus("已发送");
+                        notification.setCuowubaocun(null);
+                    } else {
+                        notification.setFazhuangstatus("发送失败");
+                        notification.setCuowubaocun("模拟发送失败");
+                    }
+                    jiuzhentongzhiService.updateById(notification);
+                } catch (Exception e) {
+                    notification.setFazhuangstatus("发送失败");
+                    notification.setCuowubaocun(e.getMessage());
+                    jiuzhentongzhiService.updateById(notification);
+                    e.printStackTrace();
+                }
+            }
+        }
+        return R.ok();
+    }
+
+    private boolean simulateSend(JiuzhentongzhiEntity notification) {
+        // 模拟发送，90%成功率
+        return Math.random() > 0.1;
+    }
     
 	
 
