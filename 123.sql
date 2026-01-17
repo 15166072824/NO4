@@ -251,6 +251,9 @@ CREATE TABLE `jiuzhentongzhi`  (
   `zhanghao` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '账号',
   `shouji` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '手机',
   `tongzhibeizhu` varchar(200) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '通知备注',
+  `fazhuangstatus` varchar(20) CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL DEFAULT NULL COMMENT '发送状态',
+  `shiyancishu` int(11) NULL DEFAULT 0 COMMENT '重试次数',
+  `cuowubaocun` text CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci NULL COMMENT '错误保存',
   PRIMARY KEY (`id`) USING BTREE,
   UNIQUE INDEX `tongzhibianhao`(`tongzhibianhao`) USING BTREE
 ) ENGINE = InnoDB AUTO_INCREMENT = 15 CHARACTER SET = utf8mb4 COLLATE = utf8mb4_unicode_ci COMMENT = '就诊通知' ROW_FORMAT = Dynamic;

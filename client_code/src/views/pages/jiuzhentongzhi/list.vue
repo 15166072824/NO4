@@ -34,14 +34,15 @@
 			</div>
 			<div class="search_btn_view">
 				<el-button class="search_btn" type="primary" @click="searchClick">搜索</el-button>
-				<el-button class="add_btn" type="success" v-if="btnAuth('jiuzhentongzhi','新增')" @click="addClick">新增</el-button>
+							<el-button class="add_btn" type="success" v-if="btnAuth('jiuzhentongzhi','新增')" @click="addClick">新增</el-button>
+							<el-button class="retry_btn" type="warning" @click="retryClick" :disabled="!selectedRows.length">重新发送</el-button>
 			</div>
 		</el-form>
 		<div class="page_list">
 			<div class="data_box">
                 <div class="table_view">
 					<el-table v-loading="listLoading" class="data_table" :data="list" border :row-style="{'cursor':'pointer'}"
-						@row-click="tableDetailClick" :stripe='true'>
+								@row-click="tableDetailClick" :stripe='true' @selection-change="handleSelectionChange">
 						<el-table-column :resizable='true' align="left" header-align="left" type="selection" width="55" />
 						<el-table-column label="序号" width="120" :resizable='true' align="left" header-align="left">
 							<template #default="scope">{{ (listQuery.page-1)*listQuery.limit+scope.$index + 1}}</template>
@@ -84,6 +85,21 @@
 						<el-table-column label="通知备注" :resizable='true' align="left" header-align="left">
 							<template #default="scope">
 								{{scope.row.tongzhibeizhu}}
+							</template>
+						</el-table-column>
+						<el-table-column label="发送状态" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								{{scope.row.fazhuangstatus}}
+							</template>
+						</el-table-column>
+						<el-table-column label="重试次数" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								{{scope.row.shiyancishu}}
+							</template>
+						</el-table-column>
+						<el-table-column label="错误信息" :resizable='true' align="left" header-align="left">
+							<template #default="scope">
+								{{scope.row.cuowubaocun}}
 							</template>
 						</el-table-column>
 					</el-table>
@@ -141,6 +157,25 @@
 		page: 1,
 		limit: 20,
 	})
+	const selectedRows = ref([])
+	const handleSelectionChange = (val) => {
+		selectedRows.value = val
+	}
+	const retryClick = () => {
+		const ids = selectedRows.value.map(row => row.id)
+		context?.$http({
+			url: `${tableName}/retry`,
+			method: 'post',
+			data: ids
+		}).then(res => {
+			if(res.data.code === 0) {
+				context?.$toolUtil.message('重新发送成功','success')
+				getList()
+			} else {
+				context?.$toolUtil.message(res.data.msg,'error')
+			}
+		})
+	}
 	const total = ref(0)
 	const listLoading = ref(false)
 	//权限验证
@@ -161,7 +196,9 @@
 		router.push(`/index/${context?.$toolUtil.storageGet('frontSessionTable')}Center`)
 	}
 	//搜索
-	const searchQuery = ref({})
+	const searchQuery = ref({
+		fazhuangstatus: ''
+	})
 	//下拉列表
 	const searchClick = () => {
 		listQuery.value.page = 1
