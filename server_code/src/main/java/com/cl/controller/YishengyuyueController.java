@@ -29,6 +29,8 @@ import com.cl.entity.view.YishengyuyueView;
 
 import com.cl.service.YishengyuyueService;
 import com.cl.service.TokenService;
+import com.cl.service.NotificationService;
+import com.cl.service.NotificationService.Channel;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -47,6 +49,9 @@ import com.cl.utils.CommonUtil;
 public class YishengyuyueController {
     @Autowired
     private YishengyuyueService yishengyuyueService;
+    
+    @Autowired
+    private NotificationService notificationService;
 
 
 
@@ -190,6 +195,11 @@ public class YishengyuyueController {
             yishengyuyue.setSfsh(sfsh);
             yishengyuyue.setShhf(shhf);
             list.add(yishengyuyue);
+            
+            if("1".equals(sfsh)) {
+                notificationService.createRemindersForAppointment(yishengyuyue);
+                notificationService.sendImmediateNotification(yishengyuyue, "您的预约已通过审核！预约时间：" + yishengyuyue.getYuyueshijian());
+            }
         }
         yishengyuyueService.updateBatchById(list);
         return R.ok();
