@@ -87,6 +87,24 @@ public class YonghuEntity<T> implements Serializable {
 					
 	private String shouji;
 	
+	/**
+	 * 邮箱
+	 */
+					
+	private String youxiang;
+	
+	/**
+	 * 通知渠道
+	 */
+					
+	private String tongzhiqudao;
+	
+	/**
+	 * 渠道状态
+	 */
+					
+	private String qudaozhuangtai;
+	
 
 	@JsonFormat(locale="zh", timezone="GMT+8", pattern="yyyy-MM-dd HH:mm:ss")
 	@DateTimeFormat
@@ -176,6 +194,42 @@ public class YonghuEntity<T> implements Serializable {
 	 */
 	public String getShouji() {
 		return shouji;
+	}
+	/**
+	 * 设置：邮箱
+	 */
+	public void setYouxiang(String youxiang) {
+		this.youxiang = youxiang;
+	}
+	/**
+	 * 获取：邮箱
+	 */
+	public String getYouxiang() {
+		return youxiang;
+	}
+	/**
+	 * 设置：通知渠道
+	 */
+	public void setTongzhiqudao(String tongzhiqudao) {
+		this.tongzhiqudao = tongzhiqudao;
+	}
+	/**
+	 * 获取：通知渠道
+	 */
+	public String getTongzhiqudao() {
+		return tongzhiqudao;
+	}
+	/**
+	 * 设置：渠道状态
+	 */
+	public void setQudaozhuangtai(String qudaozhuangtai) {
+		this.qudaozhuangtai = qudaozhuangtai;
+	}
+	/**
+	 * 获取：渠道状态
+	 */
+	public String getQudaozhuangtai() {
+		return qudaozhuangtai;
 	}
 
 }

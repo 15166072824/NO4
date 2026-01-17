@@ -29,9 +29,6 @@ import com.cl.entity.view.JiuzhentongzhiView;
 
 import com.cl.service.JiuzhentongzhiService;
 import com.cl.service.TokenService;
-import com.cl.service.NotificationService;
-import com.cl.service.NotificationService.Channel;
-import com.baomidou.mybatisplus.mapper.EntityWrapper;
 import com.cl.utils.PageUtils;
 import com.cl.utils.R;
 import com.cl.utils.MPUtil;
@@ -50,9 +47,6 @@ import com.cl.utils.CommonUtil;
 public class JiuzhentongzhiController {
     @Autowired
     private JiuzhentongzhiService jiuzhentongzhiService;
-    
-    @Autowired
-    private NotificationService notificationService;
 
 
 
@@ -195,84 +189,6 @@ public class JiuzhentongzhiController {
     public R delete(@RequestBody Long[] ids){
         jiuzhentongzhiService.deleteBatchIds(Arrays.asList(ids));
         return R.ok();
-    }
-    
-    /**
-     * 重试发送通知
-     */
-    @RequestMapping("/retry")
-    @Transactional
-    @SysLog("重试发送通知")
-    public R retry(@RequestParam Long id, @RequestParam String channel){
-        try {
-            notificationService.retryFailedNotification(id, Channel.valueOf(channel));
-            return R.ok("通知重试已提交");
-        } catch (Exception e) {
-            return R.error("重试失败: " + e.getMessage());
-        }
-    }
-    
-    /**
-     * 批量重试失败通知
-     */
-    @RequestMapping("/retryFailed")
-    @Transactional
-    @SysLog("批量重试失败通知")
-    public R retryFailed(@RequestParam String channel){
-        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<>();
-        ew.eq("fasongzhuangtai", 2);
-        ew.lt("chongshucishu", 3);
-        
-        List<JiuzhentongzhiEntity> failedNotifications = jiuzhentongzhiService.selectList(ew);
-        for(JiuzhentongzhiEntity notification : failedNotifications) {
-            notificationService.retryFailedNotification(notification.getId(), Channel.valueOf(channel));
-        }
-        
-        return R.ok("已提交 " + failedNotifications.size() + " 条通知进行重试");
-    }
-    
-    /**
-     * 获取待发送通知列表
-     */
-    @RequestMapping("/pending")
-    public R pending(@RequestParam Map<String, Object> params){
-        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<>();
-        ew.eq("fasongzhuangtai", 0);
-        ew.le("tongzhishijian", new Date());
-        
-        PageUtils page = jiuzhentongzhiService.queryPage(params, ew);
-        return R.ok().put("data", page);
-    }
-    
-    /**
-     * 获取失败通知列表
-     */
-    @RequestMapping("/failed")
-    public R failed(@RequestParam Map<String, Object> params){
-        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<>();
-        ew.eq("fasongzhuangtai", 2);
-        
-        PageUtils page = jiuzhentongzhiService.queryPage(params, ew);
-        return R.ok().put("data", page);
-    }
-    
-    /**
-     * 发送待发送通知
-     */
-    @RequestMapping("/sendPending")
-    @Transactional
-    @SysLog("发送待发送通知")
-    public R sendPending(@RequestParam String channel){
-        EntityWrapper<JiuzhentongzhiEntity> ew = new EntityWrapper<>();
-        ew.eq("fasongzhuangtai", 0);
-        ew.le("tongzhishijian", new Date());
-        
-        List<JiuzhentongzhiEntity> pendingNotifications = jiuzhentongzhiService.selectList(ew);
-        for(JiuzhentongzhiEntity notification : pendingNotifications) {
-            notificationService.sendNotificationAsync(notification, Channel.valueOf(channel));
-        }
-        
-        return R.ok("已发送 " + pendingNotifications.size() + " 条待发送通知");
     }
     
 	
